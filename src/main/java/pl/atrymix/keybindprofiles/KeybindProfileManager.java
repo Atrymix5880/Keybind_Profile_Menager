@@ -13,9 +13,11 @@ public final class KeybindProfileManager implements ClientModInitializer {
     private static final Set<String> previousFunctions = new HashSet<>();
     private static Field pressCountField;
     private static boolean previousOpenDown;
+    private static boolean profilesInitialized;
     @Override public void onInitializeClient() {
+        // MinecraftClient.options is not ready during the Fabric client entrypoint.
+        // Profile loading is deferred until the first client tick.
         findPressCountField();
-        ProfileStore.load(MinecraftClient.getInstance());
     }
     private static void findPressCountField() {
         for (Field field : KeyBinding.class.getDeclaredFields()) {
@@ -35,7 +37,11 @@ public final class KeybindProfileManager implements ClientModInitializer {
     }
     /** Called by the MinecraftClient tick mixin; does not use Fabric API events. */
     public static void tickFromMixin(MinecraftClient client) {
-        if (client == null || client.getWindow() == null) return;
+        if (client == null || client.getWindow() == null || client.options == null) return;
+        if (!profilesInitialized) {
+            ProfileStore.load(client);
+            profilesInitialized = true;
+        }
         long window = client.getWindow().getHandle();
         boolean openDown = GLFW.glfwGetKey(window, GLFW.GLFW_KEY_F8) == GLFW.GLFW_PRESS;
         if (openDown && !previousOpenDown && client.currentScreen == null) client.setScreen(new ProfileListScreen(null));
