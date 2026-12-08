@@ -71,19 +71,17 @@ public final class KeybindProfileManager implements ClientModInitializer {
         long window = client.getWindow().getHandle();
         Set<KeySpec> down = new HashSet<>();
         ProfileStore.Profile active = ProfileStore.active();
-        for (ProfileStore.Profile profile : ProfileStore.PROFILES) {
-            KeySpec switchKey = profile.getSwitchKey();
-            if (switchKey != null && isDown(window, switchKey)) down.add(switchKey);
-        }
-        for (List<KeySpec> keys : active.bindings.values()) {
-            for (KeySpec key : keys) if (isDown(window, key)) down.add(key);
-        }
+        collectDownKeys(window, active, down);
 
+        boolean switched = false;
         for (ProfileStore.Profile profile : ProfileStore.PROFILES) {
             KeySpec switchKey = profile.getSwitchKey();
             if (switchKey != null && down.contains(switchKey) && !previousDown.contains(switchKey)) {
                 ProfileStore.cycle(switchKey);
                 active = ProfileStore.active();
+                down.clear();
+                collectDownKeys(window, active, down);
+                switched = true;
                 break;
             }
         }
@@ -116,6 +114,16 @@ public final class KeybindProfileManager implements ClientModInitializer {
         previousFunctions.addAll(activeFunctions);
         previousDown.clear();
         previousDown.addAll(down);
+    }
+
+    private static void collectDownKeys(long window, ProfileStore.Profile active, Set<KeySpec> down) {
+        for (ProfileStore.Profile profile : ProfileStore.PROFILES) {
+            KeySpec switchKey = profile.getSwitchKey();
+            if (switchKey != null && isDown(window, switchKey)) down.add(switchKey);
+        }
+        for (List<KeySpec> keys : active.bindings.values()) {
+            for (KeySpec key : keys) if (isDown(window, key)) down.add(key);
+        }
     }
 
     private static boolean isDown(long window, KeySpec key) {

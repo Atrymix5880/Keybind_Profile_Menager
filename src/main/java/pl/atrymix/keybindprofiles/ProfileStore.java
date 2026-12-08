@@ -9,6 +9,8 @@ import net.minecraft.client.util.InputUtil;
 import org.lwjgl.glfw.GLFW;
 
 import java.io.IOException;
+import java.lang.reflect.Field;
+import java.lang.reflect.Modifier;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.*;
@@ -92,10 +94,24 @@ public final class ProfileStore {
 
     private static void seedDefaults(Profile profile, MinecraftClient client) {
         for (KeyBinding binding : client.options.allKeys) {
-            KeySpec key = KeySpec.fromInputKey(binding.getDefaultKey());
+            KeySpec key = KeySpec.fromInputKey(getCurrentBoundKey(binding));
             if (key != null) profile.bindings.computeIfAbsent(binding.getTranslationKey(), k -> new ArrayList<>()).add(key);
         }
         profile.setSwitchKey(new KeySpec("KEY", GLFW.GLFW_KEY_Y));
+    }
+
+    private static InputUtil.Key getCurrentBoundKey(KeyBinding binding) {
+        for (Field field : KeyBinding.class.getDeclaredFields()) {
+            if (field.getType() == InputUtil.Key.class && !Modifier.isStatic(field.getModifiers()) && !Modifier.isFinal(field.getModifiers())) {
+                try {
+                    field.setAccessible(true);
+                    return (InputUtil.Key) field.get(binding);
+                } catch (ReflectiveOperationException ignored) {
+                    break;
+                }
+            }
+        }
+        return binding.getDefaultKey();
     }
 
     public static void save() {
