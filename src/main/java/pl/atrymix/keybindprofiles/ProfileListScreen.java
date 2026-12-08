@@ -24,10 +24,10 @@ public final class ProfileListScreen extends Screen {
             ProfileStore.addProfile(nameField.getText());
             nameField.setText("");
         }).dimensions(width / 2 + 66, height - 58, 64, 20).build());
-        addDrawableChild(ButtonWidget.builder(Text.literal("Done"), b -> close()).dimensions(width / 2 - 40, height - 30, 80, 20).build());
+        addDrawableChild(ButtonWidget.builder(Text.literal("Done"), b -> goBack()).dimensions(width / 2 - 40, height - 30, 80, 20).build());
     }
 
-    private void close() { if (client != null) client.setScreen(parent); }
+    private void goBack() { if (client != null) client.setScreen(parent); }
 
     @Override public void render(DrawContext context, int mouseX, int mouseY, float delta) {
         renderBackground(context, mouseX, mouseY, delta);
@@ -62,7 +62,7 @@ public final class ProfileListScreen extends Screen {
         if (mouseY >= rowY && row >= scroll && row < Math.min(ProfileStore.PROFILES.size(), scroll + visible)) {
             ProfileStore.Profile profile = ProfileStore.PROFILES.get(row);
             int x = (int) mouseX;
-            if (x < width / 2) { client.setScreen(new ProfileEditScreen(this, profile)); return true; }
+            if (x < width / 2 + 60) { client.setScreen(new ProfileEditScreen(this, profile)); return true; }
             if (x < width / 2 + 110) { ProfileStore.activate(profile); return true; }
             if (x < width / 2 + 145) { ProfileStore.move(profile, -1); return true; }
             if (x < width / 2 + 180) { ProfileStore.move(profile, 1); return true; }
@@ -77,5 +77,5 @@ public final class ProfileListScreen extends Screen {
         return true;
     }
 
-    @Override public void close() { close(); }
+    @Override public void close() { goBack(); }
 }
