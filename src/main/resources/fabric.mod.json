@@ -5,9 +5,10 @@
   "name": "Keybind Profile Manager",
   "description": "Manage multiple control profiles for Minecraft.",
   "authors": ["Atrymix"],
-  "contact": {"sources": "https://github.com/Atrymix5880/Keybind_Profile_Menager"},
+  "contact": { "sources": "https://github.com/Atrymix5880/Keybind_Profile_Menager" },
   "license": "MIT",
   "environment": "client",
-  "entrypoints": {"client": ["pl.atrymix.keybindprofiles.KeybindProfileManager"]},
-  "depends": {"fabricloader": ">=0.16.0", "minecraft": "~1.21.1", "java": ">=21", "fabric-api": "*"}
+  "entrypoints": { "client": ["pl.atrymix.keybindprofiles.KeybindProfileManager"] },
+  "mixins": ["keybind_profile_manager.mixins.json"],
+  "depends": { "fabricloader": ">=0.16.0", "minecraft": "~1.21.1", "java": ">=21" }
 }
