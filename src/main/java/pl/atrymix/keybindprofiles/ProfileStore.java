@@ -92,7 +92,7 @@ public final class ProfileStore {
 
     private static void seedDefaults(Profile profile, MinecraftClient client) {
         for (KeyBinding binding : client.options.allKeys) {
-            KeySpec key = KeySpec.fromInputKey(binding.getBoundKey());
+            KeySpec key = KeySpec.fromInputKey(binding.getDefaultKey());
             if (key != null) profile.bindings.computeIfAbsent(binding.getTranslationKey(), k -> new ArrayList<>()).add(key);
         }
         profile.setSwitchKey(new KeySpec("KEY", GLFW.GLFW_KEY_Y));

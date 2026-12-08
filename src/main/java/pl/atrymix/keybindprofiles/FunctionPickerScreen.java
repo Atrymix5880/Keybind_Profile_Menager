@@ -2,7 +2,6 @@ package pl.atrymix.keybindprofiles;
 
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.text.TextRenderer;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.text.Text;
 
