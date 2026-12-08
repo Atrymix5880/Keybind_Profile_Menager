@@ -1,11 +1,19 @@
 # Keybind Profile Manager
 
-A client-side Fabric mod project targeting Minecraft 1.21.1 and Java 21.
+A client-side Fabric mod for Minecraft Java 1.21.1 (Java 21).
+
+## Features
+- Multiple ordered control profiles; the protected `Default` profile cannot be deleted.
+- Per-profile activation keys. Profiles sharing a key are cycled in their displayed order.
+- Two synchronized editor views: **Functions → Keys** and **Keys → Functions**.
+- Multiple keys per function and multiple functions per key.
+- Add a key with the **+** action and the **PRESS KEY / Restart / Gotowe** capture dialog.
+- Remove one exact relationship by clicking its `[value ×]` token.
+- Persistent configuration in `.minecraft/config/keybind-profile-manager.json`.
+- Open the profile manager using the mod's key binding in Options → Controls.
 
 ## Build
+Use Java 21 and run `gradle build`. GitHub Actions builds the mod and uploads the JAR artifact.
 
-Run `gradle build` with Java 21. GitHub Actions runs the same build on pushes to `main` and on manual dispatch, then uploads the JAR as a workflow artifact.
-
-## Current status
-
-This commit establishes the Fabric project and CI build pipeline. The profile editor and custom multi-key input engine are not implemented yet; the current screens are only scaffolding. Do not treat this build as the finished mod.
+## Important implementation note
+The mod remaps registered Minecraft keybinding actions on the client. Multiplayer servers may restrict custom controls or altered input behavior; server rules always take precedence.
